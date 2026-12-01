@@ -181,7 +181,7 @@ impl App {
 
 #[cfg(test)]
 mod tests {
-    use std::path::Path;
+    use std::path::{Path, PathBuf};
     use std::process::Command;
     use std::sync::mpsc;
 
@@ -206,6 +206,13 @@ mod tests {
         assert!(status.success());
     }
 
+    fn plain(path: PathBuf) -> PathBuf {
+        match path.to_str().and_then(|text| text.strip_prefix(r"\\?\")) {
+            Some(rest) => PathBuf::from(rest),
+            None => path,
+        }
+    }
+
     fn press(app: &mut App, code: KeyCode) {
         app.key(KeyEvent::new(code, KeyModifiers::NONE));
     }
@@ -221,7 +228,7 @@ mod tests {
     #[test]
     fn switching_keeps_the_folder_and_handles_worktrees_inside_the_repo() {
         let dir = tempfile::tempdir().unwrap();
-        let base = dir.path().canonicalize().unwrap();
+        let base = plain(dir.path().canonicalize().unwrap());
         let main = base.join("repo");
         std::fs::create_dir_all(main.join("src")).unwrap();
         git(&main, &["init", "-q", "-b", "main"]);
