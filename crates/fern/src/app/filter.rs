@@ -10,7 +10,7 @@ use fern_git::Change;
 
 use crate::entries::Entry;
 
-fn rank<T: Clone>(
+pub(super) fn rank<T: Clone>(
     matcher: &mut Matcher,
     items: &[T],
     text: impl Fn(&T) -> &str,

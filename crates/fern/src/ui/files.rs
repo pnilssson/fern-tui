@@ -29,7 +29,7 @@ pub fn draw(frame: &mut Frame, app: &mut App, area: Rect) {
     list::draw(frame, area, block, rows, &mut app.files_state, focused);
 }
 
-fn shown(cwd: &Path, home: Option<&Path>) -> String {
+pub(crate) fn shown(cwd: &Path, home: Option<&Path>) -> String {
     match home.and_then(|home| cwd.strip_prefix(home).ok()) {
         Some(rest) if rest.as_os_str().is_empty() => "~".to_owned(),
         Some(rest) => format!("~/{}", rest.display()),
@@ -93,6 +93,13 @@ fn repo(summary: &Summary) -> Vec<Span<'static>> {
         summary.branch.clone(),
         Style::new().fg(Color::Cyan),
     )];
+    spans.extend(counts(summary));
+
+    spans
+}
+
+pub fn counts(summary: &Summary) -> Vec<Span<'static>> {
+    let mut spans = Vec::new();
     let counts = [
         (format!("*{}", summary.dirty), summary.dirty, Color::Yellow),
         (

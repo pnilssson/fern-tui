@@ -156,20 +156,24 @@ impl App {
         self.load_dir(name.as_deref());
     }
 
-    fn set_cwd(&mut self, cwd: PathBuf) {
-        self.filter = None;
+    pub(super) fn set_cwd(&mut self, cwd: PathBuf) {
         let cwd = if self.in_repo && cwd.starts_with(&self.root) {
             cwd
         } else {
             self.relocate(cwd)
         };
+        self.settle(cwd);
+    }
+
+    pub(super) fn settle(&mut self, cwd: PathBuf) {
+        self.filter = None;
         self.cwd_rel = rel(&self.root, &cwd);
         self.cwd = cwd;
         self.repos.clear();
         self.scan_repos();
     }
 
-    fn relocate(&mut self, cwd: PathBuf) -> PathBuf {
+    pub(super) fn relocate(&mut self, cwd: PathBuf) -> PathBuf {
         let repo = fern_git::locate(&cwd);
         let in_repo = repo.is_some();
         let (root, cwd) = match repo {

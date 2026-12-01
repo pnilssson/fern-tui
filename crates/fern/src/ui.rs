@@ -1,10 +1,11 @@
 mod changes;
 mod diff;
-mod files;
+pub(crate) mod files;
 mod list;
 mod paint;
 mod preview;
 mod ruler;
+mod worktrees;
 mod wrap;
 
 use ratatui::Frame;
@@ -45,6 +46,10 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
 
     if let Some((title, rows, legend)) = app.menu() {
         menu(frame, body, title, &rows, &legend);
+    }
+
+    if let Some(picker) = &mut app.picker {
+        worktrees::draw(frame, body, picker);
     }
 }
 
@@ -102,9 +107,19 @@ fn footer_line(app: &App) -> Paragraph<'static> {
     }
 
     if let Some(notice) = app.notice() {
+        let color = if app.notice_failed() {
+            Color::Red
+        } else {
+            Color::Green
+        };
+
+        return Paragraph::new(Span::styled(format!(" {notice}"), Style::new().fg(color)));
+    }
+
+    if app.pulls.pending > 0 {
         return Paragraph::new(Span::styled(
-            format!(" {notice}"),
-            Style::new().fg(Color::Green),
+            format!(" Updating {}…", app.pulls.pending),
+            Style::new().fg(Color::Yellow),
         ));
     }
 

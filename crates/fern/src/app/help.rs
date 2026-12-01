@@ -2,24 +2,25 @@ use super::{Focus, Mode};
 
 type Binding = (&'static str, &'static str);
 
-const FILES: [Binding; 14] = [
+const FILES: [Binding; 15] = [
     ("↑ ↓  j k", "Move"),
     ("→ l ⏎", "Open folder or read file"),
     ("← h ⌫", "Go up a folder"),
     ("g G", "Top / bottom"),
-    ("ctrl-u ctrl-d", "Half page up / down"),
     ("J K", "Scroll the preview"),
     ("f", "Filter this folder"),
     ("d", "Full file / diff"),
     (".", "Show hidden files"),
     ("R", "Refresh"),
+    ("w", "Switch worktree"),
+    ("u U", "Pull this repo / all behind"),
     ("tab 1 2", "Switch Files / Changes"),
     ("drag", "Select text, copy on release"),
     ("c", "Copy path menu"),
     ("q", "Quit"),
 ];
 
-const CHANGES: [Binding; 13] = [
+const CHANGES: [Binding; 15] = [
     ("↑ ↓  j k", "Move"),
     ("→ l", "Read the change"),
     ("⏎", "Reveal in Files"),
@@ -29,15 +30,16 @@ const CHANGES: [Binding; 13] = [
     ("f", "Filter the changes"),
     ("d", "Full file / diff"),
     ("R", "Refresh"),
+    ("w", "Switch worktree"),
+    ("u U", "Pull this repo / all behind"),
     ("tab 1 2", "Switch Files / Changes"),
     ("drag", "Select text, copy on release"),
     ("c", "Copy path menu"),
     ("q", "Quit"),
 ];
 
-const PREVIEW: [Binding; 10] = [
+const PREVIEW: [Binding; 9] = [
     ("↑ ↓  j k", "Scroll"),
-    ("ctrl-u ctrl-d", "Half page up / down"),
     ("g G", "Top / bottom"),
     ("n N", "Next / previous change"),
     ("f", "Search, ⏎ ↓ next, ↑ previous"),

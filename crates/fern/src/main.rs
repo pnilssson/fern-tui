@@ -28,6 +28,8 @@ pub enum Msg {
     Changed,
     Status(PathBuf, Result<Status, fern_git::Error>),
     Repo(PathBuf, String, Summary),
+    Worktree(PathBuf, Summary),
+    Pulled(PathBuf, Result<Summary, String>),
     Preview(u64, Preview),
     Resized(u64, Box<Result<ResizeResponse, Errors>>),
     Update(String),

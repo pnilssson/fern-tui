@@ -3,9 +3,11 @@ mod filter;
 mod help;
 mod keys;
 mod nav;
+mod pull;
 mod search;
 mod select;
 mod sync;
+mod worktree;
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -24,6 +26,7 @@ use crate::preview::{Preview, Request};
 use crate::watch::{self, Watcher};
 
 const NOTICE: Duration = Duration::from_secs(3);
+const FAILURE: Duration = Duration::from_secs(10);
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Mode {
@@ -37,12 +40,15 @@ pub enum Focus {
     Preview,
 }
 
+pub use pull::Pulls;
 pub use search::{Hit, Search};
 pub use select::{Selection, Visual};
+pub use worktree::{Picker, Tree};
 
 struct Notice {
     text: String,
     expires: Instant,
+    failed: bool,
 }
 
 pub type Rows = Vec<(String, &'static str)>;
@@ -93,6 +99,8 @@ pub struct App {
     pub preview_rows: Vec<Visual>,
     pub selection: Option<Selection>,
     pub search: Option<Search>,
+    pub picker: Option<Picker>,
+    pub pulls: Pulls,
 
     listing: Vec<Entry>,
     matcher: Matcher,
@@ -163,6 +171,8 @@ impl App {
             preview_rows: Vec::new(),
             selection: None,
             search: None,
+            picker: None,
+            pulls: Pulls::default(),
             listing: Vec::new(),
             matcher: Matcher::new(Config::DEFAULT.match_paths()),
             notice: None,
@@ -188,7 +198,20 @@ impl App {
         self.notice = Some(Notice {
             text,
             expires: Instant::now() + NOTICE,
+            failed: false,
         });
+    }
+
+    pub fn fail(&mut self, text: String) {
+        self.notice = Some(Notice {
+            text,
+            expires: Instant::now() + FAILURE,
+            failed: true,
+        });
+    }
+
+    pub fn notice_failed(&self) -> bool {
+        self.notice.as_ref().is_some_and(|notice| notice.failed)
     }
 
     pub fn notice(&self) -> Option<&str> {
@@ -235,6 +258,8 @@ impl App {
             Msg::Changed => self.refresh_all(),
             Msg::Status(root, result) => self.apply_status(&root, result),
             Msg::Repo(cwd, name, summary) => self.apply_repo(&cwd, name, summary),
+            Msg::Worktree(path, summary) => self.apply_worktree(path, summary),
+            Msg::Pulled(path, result) => self.apply_pulled(&path, result),
             Msg::Preview(id, preview) => self.apply_preview(id, preview),
             Msg::Resized(id, result) => self.apply_resized(id, *result),
             Msg::Update(version) => self.update = Some(version),

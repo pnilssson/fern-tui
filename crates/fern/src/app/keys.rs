@@ -25,6 +25,12 @@ impl App {
             return;
         }
 
+        if self.picker.is_some() {
+            self.picker_key(key);
+
+            return;
+        }
+
         if self.search.is_some() {
             self.search_key(key);
 
@@ -55,6 +61,9 @@ impl App {
             KeyCode::Char('?') => self.chord = Some(Chord::Help),
             KeyCode::Char('1') => self.set_mode(Mode::Files),
             KeyCode::Char('2') => self.set_mode(Mode::Changes),
+            KeyCode::Char('w') => self.open_picker(),
+            KeyCode::Char('u') if !ctrl => self.pull(false),
+            KeyCode::Char('U') => self.pull(true),
             KeyCode::Char('0') => self.read(),
             KeyCode::Tab => self.toggle_mode(),
             KeyCode::Char('f') if !ctrl && self.focus == Focus::Preview => self.start_search(),
@@ -104,8 +113,6 @@ impl App {
         match code {
             KeyCode::Up | KeyCode::Char('k') => self.move_sel(Step::Up(1)),
             KeyCode::Down | KeyCode::Char('j') => self.move_sel(Step::Down(1)),
-            KeyCode::Char('u') if ctrl => self.move_sel(Step::Up(page / 2)),
-            KeyCode::Char('d') if ctrl => self.move_sel(Step::Down(page / 2)),
             KeyCode::PageUp => self.move_sel(Step::Up(page)),
             KeyCode::Char('b') if ctrl => self.move_sel(Step::Up(page)),
             KeyCode::PageDown => self.move_sel(Step::Down(page)),
@@ -124,8 +131,6 @@ impl App {
         match code {
             KeyCode::Up | KeyCode::Char('k') => self.scroll_up(STEP),
             KeyCode::Down | KeyCode::Char('j') => self.scroll_down(STEP),
-            KeyCode::Char('u') if ctrl => self.scroll_up(page / 2),
-            KeyCode::Char('d') if ctrl => self.scroll_down(page / 2),
             KeyCode::PageUp => self.scroll_up(page),
             KeyCode::Char('b') if ctrl => self.scroll_up(page),
             KeyCode::PageDown => self.scroll_down(page),
